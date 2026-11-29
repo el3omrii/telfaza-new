@@ -4,9 +4,9 @@
 #EXT-X-MEDIA-SEQUENCE:0
 #EXT-X-PLAYLIST-TYPE:VOD
 #EXTINF:5.000000,
-come-watch0.ts
+come-watch0.m2ts
 #EXTINF:5.000000,
-come-watch1.ts
+come-watch1.m2ts
 #EXTINF:5.000000,
-come-watch2.ts
+come-watch2.m2ts
 #EXT-X-ENDLIST
