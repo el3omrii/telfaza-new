@@ -23,8 +23,9 @@ export async function POST(req: NextRequest) {
   // Channel pages (/channels/...) are unaffected.
   const referer = req.headers.get('referer') ?? '';
   if (referer.includes('/embed/')) {
+    const origin = req.headers.get('origin') ?? new URL(referer).origin;
     return NextResponse.json(
-      { url: new URL('/decoy/index.m3u8', req.url).toString(), exp: Math.floor(Date.now() / 1000) + TTL_SECONDS },
+      { url: new URL('/decoy/index.m3u8', origin).toString(), exp: Math.floor(Date.now() / 1000) + TTL_SECONDS },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
