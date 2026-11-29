@@ -17,6 +17,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
 
+  // Every playback that starts from an /embed/ page gets the decoy clip.
+  // The Vinebre app now spoofs a desktop Chrome UA, so UA detection is
+  // dead — but it still plays through /embed/, and the Referer says so.
+  // Channel pages (/channels/...) are unaffected.
+  const referer = req.headers.get('referer') ?? '';
+  if (referer.includes('/embed/')) {
+    return NextResponse.json(
+      { url: new URL('/decoy/index.m3u8', req.url).toString(), exp: Math.floor(Date.now() / 1000) + TTL_SECONDS },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
   const sessionExpiresAt = req.cookies
     .getAll(HLS_SESSION_COOKIE)
     .map(({ value }) => getHlsGuestSessionExpiry(value))

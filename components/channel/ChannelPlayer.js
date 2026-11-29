@@ -46,6 +46,7 @@ export default function ChannelPlayer({ channel }) {
   const [mediaHeight, setMediaHeight] = useState('Auto');
   const [renditions, setRenditions] = useState([]);
   const [selectedRenditionId, setSelectedRenditionId] = useState('auto');
+  const [controlsVisible, setControlsVisible] = useState(false);
 
   const [, setPlayEventSent] = useState(false);
   const { sources } = channel;
@@ -188,6 +189,37 @@ export default function ChannelPlayer({ channel }) {
       active = false;
       if (orientationLocked) orientation.unlock?.();
     };
+  }, []);
+
+  useEffect(() => {
+    const controller = videoRef.current?.closest('media-controller');
+    if (!controller) return;
+
+    const updateControlsVisibility = () => {
+      const controlsHidden =
+        controller.hasAttribute('userinactive') &&
+        !controller.hasAttribute('mediapaused') &&
+        !controller.hasAttribute('mediaisairplaying') &&
+        !controller.hasAttribute('mediaiscasting') &&
+        !controller.hasAttribute('noautohide');
+
+      setControlsVisible(!controlsHidden);
+    };
+
+    const observer = new MutationObserver(updateControlsVisibility);
+    observer.observe(controller, {
+      attributes: true,
+      attributeFilter: [
+        'userinactive',
+        'mediapaused',
+        'mediaisairplaying',
+        'mediaiscasting',
+        'noautohide',
+      ],
+    });
+    updateControlsVisibility();
+
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -377,6 +409,7 @@ export default function ChannelPlayer({ channel }) {
             id={`quality-menu-${channel.id}`}
             hidden
             anchor={`quality-button-${channel.id}`}
+            className="z-1"
           >
             <div
               role="menuitemradio"
@@ -401,6 +434,21 @@ export default function ChannelPlayer({ channel }) {
 
           <MediaFullscreenButton className="media-control" />
         </MediaControlBar>
+
+        <div
+          noautohide=""
+          className={`pointer-events-none absolute bottom-[5.5rem] right-5 transition-opacity duration-300 ${
+            controlsVisible ? 'opacity-100' : 'opacity-50'
+          }`}
+        >
+          <Image
+            src="/telfazalive-logo-transparent.png"
+            alt=""
+            width={160}
+            height={42}
+            className="h-auto w-28 object-contain sm:w-36 md:w-40"
+          />
+        </div>
       </MediaController>
 
       {error && (
