@@ -47,7 +47,7 @@ trait ClearsNextjsCache
 	                    'x-revalidate-secret' => env('NEXTJS_REVALIDATION_SECRET'),
 	                    'Accept' => 'application/json',
 	                ])
-	                ->timeout(10)
+	                ->timeout(60)
 	                ->post(
 	                    rtrim(env('NEXTJS_URL'), '/') . '/api/revalidate',
 	                    $payload
