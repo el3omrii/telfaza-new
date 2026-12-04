@@ -29,15 +29,17 @@ trait ClearsNextjsCache
 	                    $oldSlug,
 	                    $newSlug,
 	                ])));
-	
+
+					$payload['tags'] = ["channel:" . $model->slug];
+
 	                $payload['channelSlugs'] = $slugs;
 	
 	                // Channel changes can affect channel listings too.
-	                $payload['tags'] = [
+	                /*$payload['tags'] = [
 	                    'channels',
 	                    'channels:featured',
 	                    'channels:trending',
-	                ];
+	                ];*/
 	            }
 	
 	            Http::withoutVerifying()
