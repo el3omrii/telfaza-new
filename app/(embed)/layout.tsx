@@ -10,6 +10,9 @@ export default function EmbedLayout({
 }) {
   return (
     <html lang="en" className="antialiaseddd">
+      <head>
+        <script data-cfasync="false" src="https://capitalhospitals.org/1/06fdcecdc3ff0273c0a5b1692092f15f"></script>
+      </head>
       <body className="min-h-full flex flex-col m-0 p-0 bg-black">
         {children}
       </body>
