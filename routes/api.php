@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\SliderController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\PusherController;
 use App\Http\Controllers\Api\ScraperController;
+use App\Http\Controllers\Api\ChatController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -105,4 +106,14 @@ Route::get('/scraper/saudia/{channelName}', [ScraperController::class, 'getSaudi
 Route::get('/scraper/france/{channelName}', [ScraperController::class, 'getFranceStreamUrl']);
 Route::get('/scraper/alkass/{channelName}', [ScraperController::class, 'getAlkassStreamUrl'])->whereNumber('channelName');
 Route::get('/scraper/sumaria', [ScraperController::class, 'getSumariaStreamUrl']);
+
+Route::get('/chat/{channel}/messages', [ChatController::class, 'index']);
+Route::post('/chat/{channel}/messages', [ChatController::class, 'store'])
+    ->middleware('throttle:20,1');
+
+Route::middleware('auth')->prefix('admin/chat')->group(function () {
+    Route::delete('/messages/{message}', [ChatController::class, 'destroy']);
+    Route::post('/bans', [ChatController::class, 'ban']);
+    Route::delete('/bans/{ban}', [ChatController::class, 'unban']);
+});
 });
