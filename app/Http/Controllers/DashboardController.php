@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Channel;
+use App\Models\ChatBan;
+use App\Models\ChatMessage;
 use App\Models\Report;
 use App\Models\Source;
 use App\Models\Tag;
@@ -26,6 +28,10 @@ class DashboardController extends Controller
             'tags'              => Tag::count(),
             'totalViews'        => (int) Channel::sum('views'),
             'pendingReports'    => Report::where('treated', false)->count(),
+            'chatMessages'      => ChatMessage::where('is_deleted', false)->count(),
+            'activeChatBans'    => ChatBan::where(function ($query) {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })->count(),
         ];
 
         $soketi = (new SoketiMetrics)->stats();

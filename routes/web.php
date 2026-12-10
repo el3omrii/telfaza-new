@@ -10,6 +10,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\TagController;
+use App\Http\Controllers\ChatModerationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -76,4 +77,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile',               [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password',      [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::delete('/profile',            [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Chat moderation
+    Route::get('/chat', [ChatModerationController::class, 'index'])->name('chat.index');
+    Route::delete('/chat/messages/{message}', [ChatModerationController::class, 'destroy'])->name('chat.messages.destroy');
+    Route::post('/chat/bans', [ChatModerationController::class, 'ban'])->name('chat.bans.store');
+    Route::delete('/chat/bans/{ban}', [ChatModerationController::class, 'unban'])->name('chat.bans.destroy');
 });

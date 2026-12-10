@@ -276,6 +276,15 @@
         <p class="font-display font-bold text-lg">{{ $pendingReports }}</p>
         <p class="text-muted text-xs mt-0.5">Pending reports</p>
     </a>
+
+    <a href="{{ route('chat.index') }}"
+    class="bg-surface border border-border rounded-[10px] p-3 hover:border-accent/40 transition-colors">
+        <svg class="w-4 h-4 mb-2.5 {{ $activeChatBans > 0 ? 'text-red-400' : 'text-accent' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z"/><path d="M8 9h8M8 13h5"/>
+        </svg>
+        <p class="font-display font-bold text-lg">{{ $chatMessages }}</p>
+        <p class="text-muted text-xs mt-0.5">Chat messages · {{ $activeChatBans }} bans</p>
+    </a>
 </div>
 
 <div class="mt-8">
