@@ -84,6 +84,7 @@ class ChannelController extends Controller
             'language'            => 'nullable|string|max:100',
             'epgid'               => 'nullable|string|max:10',
             'featured'            => 'nullable|boolean',
+            'chat_enabled'        => 'nullable|boolean',
             'published'           => 'nullable|boolean',
             'quality'             => 'nullable|in:4K,1080p,720p,480p,360p',
             'categories'          => 'nullable|array',
@@ -109,6 +110,7 @@ class ChannelController extends Controller
             'epgid'       => $request->epgid,
             'quality'     => $request->quality,
             'featured'    => $request->boolean('featured'),
+            'chat_enabled' => $request->boolean('chat_enabled'),
             'published'   => $request->boolean('published', true),
             'logo'        => $request->hasFile('logo')
                                 ? $this->storeImage($request->file('logo'), 'channels/logos', $request->name, 'logo')
@@ -181,6 +183,7 @@ class ChannelController extends Controller
             'epgid'               => 'nullable|string|max:10',
             'quality'             => 'nullable|in:4K,1080p,720p,480p,360p',
             'featured'            => 'nullable|boolean',
+            'chat_enabled'        => 'nullable|boolean',
             'published'           => 'nullable|boolean',
             'categories'          => 'nullable|array',
             'categories.*'        => 'exists:categories,id',
@@ -205,6 +208,7 @@ class ChannelController extends Controller
             'epgid'       => $request->epgid,
             'quality'     => $request->quality,
             'featured'    => $request->boolean('featured'),
+            'chat_enabled' => $request->boolean('chat_enabled'),
             'published'   => $request->boolean('published'),
         ];
 

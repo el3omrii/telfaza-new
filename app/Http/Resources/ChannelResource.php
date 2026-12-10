@@ -25,6 +25,7 @@ class ChannelResource extends JsonResource
             'quality' => $this->quality,
             'epgid' => $this->epgid,
             'featured' => (bool) $this->featured,
+            'chat_enabled' => (bool) $this->chat_enabled,
             'views' => $this->views,
             'country_id' => $this->country_id,
             'created_at' => $this->created_at,

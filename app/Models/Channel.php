@@ -11,12 +11,12 @@ use App\Traits\ClearsNextjsCache;
 
 class Channel extends Model
 {
-	use ClearsNextjsCache;
+    use ClearsNextjsCache;
     protected $fillable = [
-        'name', 'slug', 'description', 'metadescription', 'logo', 'image', 'views', 'epgid', 'featured', 'published', 'country_id', 'language', 'quality',
+        'name', 'slug', 'description', 'metadescription', 'logo', 'image', 'views', 'epgid', 'featured', 'chat_enabled', 'published', 'country_id', 'language', 'quality',
     ];
 
-    protected $casts = ['views' => 'integer', 'featured' => 'boolean', 'published' => 'boolean'];
+    protected $casts = ['views' => 'integer', 'featured' => 'boolean', 'chat_enabled' => 'boolean', 'published' => 'boolean'];
 
 	protected $hidden = ['epgid'];
 
