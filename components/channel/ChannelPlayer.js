@@ -29,6 +29,8 @@ import {
   setupSnrtUrlFix,
   shouldRetrySource,
   resolveStreamUrl,
+  createStreamUrlRenewal,
+  RequestType,
 } from '@/lib/shaka-helpers';
 
 function areRenditionsEqual(a, b) {
@@ -228,9 +230,39 @@ export default function ChannelPlayer({ channel }) {
 
     let cancelled = false;
     let player = playerRef.current;
+    let renewal = null;
+    let requestFilter = null;
+    let lastFallbackReload = 0;
 
     const handlePlayerError = (event) => {
       const errorDetail = event?.detail ?? event;
+
+      const httpStatus = errorDetail?.data?.[1];
+      if (
+        !cancelled &&
+        errorDetail?.code === shaka.util.Error.Code.BAD_HTTP_STATUS &&
+        (httpStatus === 410 || httpStatus === 403)
+      ) {
+        const now = Date.now();
+        if (now - lastFallbackReload < 60 * 1000) return;
+        lastFallbackReload = now;
+
+        void (async () => {
+          try {
+            const freshUrl = await resolveStreamUrl(link, { force: true });
+            if (cancelled) return;
+            await player.load(freshUrl);
+            renewal?.rearm(freshUrl);
+          } catch (fallbackError) {
+            console.warn('Failed to reload expired stream signature.', fallbackError);
+            if (!cancelled && shouldRetrySource(errorDetail)) {
+              console.warn(`Source failed with error code ${errorDetail.code}. Trying next source...`);
+              switchToNextSource();
+            }
+          }
+        })();
+        return;
+      }
 
       if (!cancelled && shouldRetrySource(errorDetail)) {
         console.warn(`Source failed with error code ${errorDetail.code}. Trying next source...`);
@@ -254,6 +286,33 @@ export default function ChannelPlayer({ channel }) {
 
       await playerAttachPromiseRef.current;
       if (cancelled) return;
+
+      renewal = createStreamUrlRenewal({
+        originalLink: link,
+        initialUrl: resolvedLink,
+      });
+
+      const networkingEngine = player.getNetworkingEngine();
+      if (!networkingEngine) {
+        throw new Error('Shaka networking engine is not available');
+      }
+
+      requestFilter = (type, request) => {
+        if (type !== RequestType.MANIFEST || !request?.uris?.length) return;
+
+        try {
+          const entryPathname = renewal.getEntryPathname();
+          if (!entryPathname) return;
+
+          const requestUrl = new URL(request.uris[0]);
+          if (requestUrl.pathname === entryPathname) {
+            request.uris[0] = renewal.getUrl();
+          }
+        } catch {
+          // Leave malformed or unrelated requests unchanged.
+        }
+      };
+      networkingEngine.registerRequestFilter(requestFilter);
 
       player.addEventListener('error', handlePlayerError);
 
@@ -332,6 +391,12 @@ export default function ChannelPlayer({ channel }) {
 
     return () => {
       cancelled = true;
+      renewal?.clear();
+      if (requestFilter) {
+        const networkingEngine = player?.getNetworkingEngine();
+        networkingEngine?.unregisterRequestFilter(requestFilter);
+        requestFilter = null;
+      }
       cleanupSnrtUrlFix();
       cleanupAnalytics();
       cleanupReferrerPolicy();

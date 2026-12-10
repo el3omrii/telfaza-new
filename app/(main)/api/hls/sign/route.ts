@@ -10,7 +10,7 @@ import {
 
 const SALT = process.env.HLS_MINT_SALT;
 const STREAM_ORIGIN = process.env.HLS_STREAM_ORIGIN || 'https://stream.telfazalive.com';
-const TTL_SECONDS = 1800; // 30 min — pragmatic middle ground from the freshness discussion
+const TTL_SECONDS = 600; // 30 min — pragmatic middle ground from the freshness discussion
 
 export async function POST(req: NextRequest) {
   if (!isSameOriginRequest(req)) {
