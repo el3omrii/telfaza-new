@@ -6,6 +6,26 @@ import type {
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api'
 export const STORAGE = process.env.NEXT_PUBLIC_STORAGE_URL ?? 'http://localhost:8000/storage'
 
+export async function getChatMessages(slug: string): Promise<any[]> {
+  const res = await fetch(`${API}/chat/${encodeURIComponent(slug)}/messages`, {
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+  })
+  if (!res.ok) throw new Error(`API ${res.status}: /chat/${slug}/messages`)
+  return res.json()
+}
+
+export async function sendChatMessage(
+  slug: string,
+  body: { nickname: string; message: string }
+): Promise<Response> {
+  return fetch(`${API}/chat/${encodeURIComponent(slug)}/messages`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 function cacheTags(...tags: Array<string | undefined>): string[] {

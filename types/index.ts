@@ -58,6 +58,7 @@ export interface Channel {
   country_id: number
   sources_count?: number
   active_viewers?: number
+  chat_enabled?: boolean
   country?: Country
   categories?: Category[]
   tags?: Tag[]

@@ -7,6 +7,7 @@ import ClientChannelPlayer from '@/components/channel/ClientChannelPlayer'
 import { RelatedChannelsSlider } from '@/components/channel/RelatedChannelsSlider'
 import ChannelActionButtons from '@/components/channel/ChannelActionButtons'
 import LiveViewerCount from '@/components/channel/LiveViewerCount'
+import ClientChannelChat from '@/components/channel/ClientChannelChat'
 import ChannelSidebarTabs from '@/components/channel/ChannelSidebarTabs'
 import { fmtViews } from '@/lib/utils'
 import { buildMetadata, generateVideoSchema } from '@/lib/seo'
@@ -138,13 +139,30 @@ export default async function ChannelDetailPage({ params }: Props) {
       </div>
 
       {/* ── Main layout ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px]">
-        {/* Left — player + meta */}
-        <div className="border-r border-white/[0.07]">
-          <div className="w-full aspect-video bg-black">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] lg:auto-rows-max">
+        {/* Player */}
+        <div className="order-1 border-r-0 border-white/[0.07] lg:col-start-1 lg:row-start-1 lg:border-r">
+          <div className="aspect-video w-full bg-black">
             <ClientChannelPlayer channel={channel} />
           </div>
-           <ChannelActionButtons channelId={channel.id} channelName={channel.name} slug={channel.slug} />
+        </div>
+
+        {/* Right column: display contents on mobile, spanning item on desktop */}
+        <aside className="contents lg:col-start-2 lg:row-span-2 lg:self-start lg:block">
+          {channel.chat_enabled && (
+            <div className="order-2 lg:order-none lg:h-full">
+              <ClientChannelChat channelSlug={channel.slug} />
+            </div>
+          )}
+            <div className="order-2 px-5 py-6 lg:order-none">
+              <ChannelSidebarTabs related={related} topWatched={topwatched} />
+            </div>
+          
+        </aside>
+
+        {/* Channel meta */}
+        <div className="order-3 border-r-0 border-white/[0.07] lg:col-start-1 lg:row-start-2 lg:border-r">
+          <ChannelActionButtons channelId={channel.id} channelName={channel.name} slug={channel.slug} />
           {/* Description */}
           {channel.description && (
               <div className="prose prose-invert max-w-none text-sm md:text-base font-light leading-relaxed text-zinc-400">
@@ -220,7 +238,7 @@ export default async function ChannelDetailPage({ params }: Props) {
                 </div>
               </div>
             )}
-            { related.length > 0 && (
+            {related.length > 0 && (
               <div className="py-2 max-w-sm sm:max-w-xl md:max-w-2xl lg:max-w-4xl overflow-x-hidden">
                 <h3 className="text-lg my-8">Related Channels</h3>
                 <RelatedChannelsSlider channels={related} />
@@ -228,11 +246,6 @@ export default async function ChannelDetailPage({ params }: Props) {
             )}
           </div>
         </div>
-
-        {/* Right sidebar */}
-        <aside className="px-5 py-6">
-          <ChannelSidebarTabs related={related} topWatched={topwatched} />
-        </aside>
       </div>
     </main>
   )
