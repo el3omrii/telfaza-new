@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Channel;
 use App\Models\ChatBan;
 use App\Models\ChatMessage;
+use App\Services\ChatModerationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -16,6 +17,10 @@ use Illuminate\Support\Facades\Validator;
 
 class ChatController extends Controller
 {
+    public function __construct(private ChatModerationService $chatModeration)
+    {
+    }
+
     public function index(Request $request, string $channel): JsonResponse
     {
         $channelModel = Channel::where('slug', $channel)->first();
@@ -113,17 +118,7 @@ class ChatController extends Controller
 
     public function destroy(ChatMessage $message): JsonResponse
     {
-        $message->update(['is_deleted' => true]);
-
-        try {
-            broadcast(new MessageDeleted($message->id, $message->channel_slug));
-        } catch (\Throwable $exception) {
-            Log::warning('Chat deletion broadcast failed', [
-                'channel' => $message->channel_slug,
-                'message_id' => $message->id,
-                'error' => $exception->getMessage(),
-            ]);
-        }
+        $this->chatModeration->deleteMessage($message);
 
         return response()->json(['deleted' => true]);
     }
@@ -137,23 +132,14 @@ class ChatController extends Controller
             'reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $expiresAt = !empty($validated['minutes'])
-            ? now()->addMinutes((int) $validated['minutes'])
-            : null;
-
-        $ban = ChatBan::create([
-            'ip_address' => $validated['ip_address'],
-            'channel_slug' => $validated['channel_slug'] ?? null,
-            'reason' => $validated['reason'] ?? null,
-            'expires_at' => $expiresAt,
-        ]);
+        $ban = $this->chatModeration->createBan($validated);
 
         return response()->json($ban, 201);
     }
 
     public function unban(ChatBan $ban): JsonResponse
     {
-        $ban->delete();
+        $this->chatModeration->liftBan($ban);
 
         return response()->json(['deleted' => true]);
     }

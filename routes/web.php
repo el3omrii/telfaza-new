@@ -79,8 +79,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile',            [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Chat moderation
-    Route::get('/chat', [ChatModerationController::class, 'index'])->name('chat.index');
-    Route::delete('/chat/messages/{message}', [ChatModerationController::class, 'destroy'])->name('chat.messages.destroy');
-    Route::post('/chat/bans', [ChatModerationController::class, 'ban'])->name('chat.bans.store');
-    Route::delete('/chat/bans/{ban}', [ChatModerationController::class, 'unban'])->name('chat.bans.destroy');
+    Route::redirect('/chat', '/admin/chat/messages');
+    Route::get('/admin/chat/messages', [ChatModerationController::class, 'messages'])->name('chat.messages.index');
+    Route::delete('/admin/chat/messages/{message}', [ChatModerationController::class, 'destroy'])->name('chat.messages.destroy');
+    Route::get('/admin/chat/bans', [ChatModerationController::class, 'bans'])->name('chat.bans.index');
+    Route::post('/admin/chat/bans', [ChatModerationController::class, 'ban'])->name('chat.bans.store');
+    Route::delete('/admin/chat/bans/{ban}', [ChatModerationController::class, 'unban'])->name('chat.bans.destroy');
+    Route::get('/chat', [ChatModerationController::class, 'messages'])->name('chat.index');
 });

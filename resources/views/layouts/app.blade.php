@@ -124,7 +124,7 @@
             </span>
         </a>
 
-        <a href="{{ route('chat.index') }}" onclick="closeSidebar()"
+        <a href="{{ route('chat.messages.index') }}" onclick="closeSidebar()"
            class="{{ $navLink }} {{ request()->routeIs('chat.*') ? $active : $idle }}">
             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z"/><path d="M8 9h8M8 13h5"/>

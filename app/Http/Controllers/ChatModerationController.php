@@ -6,6 +6,7 @@ use App\Events\Chat\MessageDeleted;
 use App\Models\Channel;
 use App\Models\ChatBan;
 use App\Models\ChatMessage;
+use App\Services\ChatModerationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -13,47 +14,58 @@ use Illuminate\View\View;
 
 class ChatModerationController extends Controller
 {
-    public function index(Request $request): View
+    public function __construct(private ChatModerationService $chatModeration)
+    {
+    }
+
+    public function messages(Request $request): View
     {
         $messages = ChatMessage::query()
-            ->when($request->filled('channel'), fn ($query) =>
-                $query->where('channel_slug', $request->string('channel'))
+            ->when($request->filled('channel_slug'), fn ($query) =>
+                $query->where('channel_slug', $request->string('channel_slug'))
             )
-            ->when($request->filled('nickname'), fn ($query) =>
-                $query->where('nickname', 'like', '%' . $request->string('nickname') . '%')
-            )
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = '%' . $request->string('search') . '%';
+                $query->where(function ($query) use ($search) {
+                    $query->where('nickname', 'like', $search)
+                        ->orWhere('ip_address', 'like', $search);
+                });
+            })
             ->orderByDesc('created_at')
-            ->paginate(30)
+            ->paginate(50)
             ->withQueryString();
 
+        return view('chat.messages', [
+            'messages' => $messages,
+            'channels' => Channel::orderBy('name')->get(['name', 'slug']),
+        ]);
+    }
+
+    public function bans(): View
+    {
         $bans = ChatBan::query()
             ->where(function ($query) {
                 $query->whereNull('expires_at')
                     ->orWhere('expires_at', '>', now());
             })
             ->orderByDesc('created_at')
-            ->paginate(20, ['*'], 'bans_page');
+            ->paginate(50)
+            ->withQueryString();
 
-        return view('chat.index', [
-            'messages' => $messages,
+        return view('chat.bans', [
             'bans' => $bans,
             'channels' => Channel::orderBy('name')->get(['name', 'slug']),
         ]);
     }
 
+    public function index(Request $request): View
+    {
+        return $this->messages($request);
+    }
+
     public function destroy(ChatMessage $message): RedirectResponse
     {
-        $message->update(['is_deleted' => true]);
-
-        try {
-            broadcast(new MessageDeleted($message->id, $message->channel_slug));
-        } catch (\Throwable $exception) {
-            Log::warning('Chat deletion broadcast failed', [
-                'channel' => $message->channel_slug,
-                'message_id' => $message->id,
-                'error' => $exception->getMessage(),
-            ]);
-        }
+        $this->chatModeration->deleteMessage($message);
 
         return back()->with('success', 'Chat message deleted.');
     }
@@ -67,21 +79,14 @@ class ChatModerationController extends Controller
             'reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        ChatBan::create([
-            'ip_address' => $validated['ip_address'],
-            'channel_slug' => $validated['channel_slug'] ?: null,
-            'reason' => $validated['reason'] ?: null,
-            'expires_at' => !empty($validated['minutes'])
-                ? now()->addMinutes((int) $validated['minutes'])
-                : null,
-        ]);
+        $this->chatModeration->createBan($validated);
 
         return back()->with('success', 'IP address banned.');
     }
 
     public function unban(ChatBan $ban): RedirectResponse
     {
-        $ban->delete();
+        $this->chatModeration->liftBan($ban);
 
         return back()->with('success', 'Ban removed.');
     }
