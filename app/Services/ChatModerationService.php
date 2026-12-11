@@ -14,7 +14,7 @@ class ChatModerationService
         $message->update(['is_deleted' => true]);
 
         try {
-            broadcast(new MessageDeleted($message->id, $message->channel_slug))->via('pusher');
+            broadcast(new MessageDeleted($message->id, $message->channel_slug));
         } catch (\Throwable $exception) {
             Log::warning('Chat deletion broadcast failed', [
                 'channel' => $message->channel_slug,

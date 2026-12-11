@@ -171,7 +171,7 @@
     updateBulkDeleteState();
 
     @php
-        $pusherConnection = config('broadcasting.connections.pusher');
+        $pusherConnection = config('broadcasting.connections.pusher.options');
 
         if (!empty($pusherConnection['host'])) {
             $pusherOptions = [

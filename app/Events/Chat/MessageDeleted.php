@@ -3,14 +3,13 @@
 namespace App\Events\Chat;
 
 use Illuminate\Broadcasting\Channel;
-use Illuminate\Broadcasting\InteractsWithBroadcasting;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 class MessageDeleted implements ShouldBroadcastNow
 {
-    use Dispatchable, InteractsWithBroadcasting, SerializesModels;
+    use Dispatchable, SerializesModels;
 
     public function __construct(
         public int $messageId,

@@ -104,7 +104,7 @@ class ChatController extends Controller
         Cache::put($rateKey, true, now()->addSeconds($minimumSeconds));
 
         try {
-            broadcast(new MessageSent($message))->via('pusher')->toOthers();
+            broadcast(new MessageSent($message))->toOthers();
         } catch (\Throwable $exception) {
             Log::warning('Chat broadcast failed', [
                 'channel' => $channelModel->slug,
