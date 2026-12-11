@@ -88,11 +88,17 @@ class ChatController extends Controller
 
         $messageText = $this->maskBadWords($messageText);
 
+        $countryCode = strtoupper(trim((string) $request->header('CF-IPCountry')));
+        if (!preg_match('/^[A-Z]{2}$/', $countryCode)) {
+            $countryCode = null;
+        }
+
         $message = ChatMessage::create([
             'channel_slug' => $channelModel->slug,
             'nickname' => $nickname,
             'message' => $messageText,
             'ip_address' => $ipAddress,
+            'country_code' => $countryCode,
         ]);
 
         Cache::put($rateKey, true, now()->addSeconds($minimumSeconds));

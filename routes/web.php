@@ -81,6 +81,7 @@ Route::middleware('auth')->group(function () {
     // Chat moderation
     Route::redirect('/chat', '/admin/chat/messages');
     Route::get('/admin/chat/messages', [ChatModerationController::class, 'messages'])->name('chat.messages.index');
+    Route::delete('/admin/chat/messages/bulk', [ChatModerationController::class, 'bulkDestroy'])->name('chat.messages.bulk-destroy');
     Route::delete('/admin/chat/messages/{message}', [ChatModerationController::class, 'destroy'])->name('chat.messages.destroy');
     Route::get('/admin/chat/bans', [ChatModerationController::class, 'bans'])->name('chat.bans.index');
     Route::post('/admin/chat/bans', [ChatModerationController::class, 'ban'])->name('chat.bans.store');

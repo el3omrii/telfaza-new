@@ -37,7 +37,9 @@ class ChatModerationController extends Controller
 
         return view('chat.messages', [
             'messages' => $messages,
-            'channels' => Channel::orderBy('name')->get(['name', 'slug']),
+            'channels' => Channel::where('chat_enabled', true)
+                ->orderBy('name')
+                ->get(['name', 'slug']),
         ]);
     }
 
@@ -68,6 +70,23 @@ class ChatModerationController extends Controller
         $this->chatModeration->deleteMessage($message);
 
         return back()->with('success', 'Chat message deleted.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'message_ids' => ['required', 'array', 'min:1'],
+            'message_ids.*' => ['integer', 'exists:chat_messages,id'],
+        ]);
+
+        $messages = ChatMessage::whereKey($validated['message_ids'])->get();
+        foreach ($messages as $message) {
+            if (!$message->is_deleted) {
+                $this->chatModeration->deleteMessage($message);
+            }
+        }
+
+        return back()->with('success', count($messages) . ' chat messages deleted.');
     }
 
     public function ban(Request $request): RedirectResponse

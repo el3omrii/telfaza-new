@@ -11,6 +11,7 @@ class ChatMessage extends Model
         'nickname',
         'message',
         'ip_address',
+        'country_code',
         'is_deleted',
     ];
 
