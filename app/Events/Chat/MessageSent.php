@@ -4,13 +4,14 @@ namespace App\Events\Chat;
 
 use App\Models\ChatMessage;
 use Illuminate\Broadcasting\Channel;
+use Illuminate\Broadcasting\InteractsWithBroadcasting;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
 class MessageSent implements ShouldBroadcastNow
 {
-    use Dispatchable, SerializesModels;
+    use Dispatchable, InteractsWithBroadcasting, SerializesModels;
 
     public function __construct(public ChatMessage $message)
     {
