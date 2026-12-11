@@ -172,21 +172,25 @@
 
     @php
         $pusherConnection = config('broadcasting.connections.pusher');
+
+        if (!empty($pusherConnection['host'])) {
+            $pusherOptions = [
+                'wsHost' => $pusherConnection['host'],
+                'wsPort' => (int) ($pusherConnection['port'] ?? 80),
+                'wssPort' => (int) ($pusherConnection['port'] ?? 443),
+                'forceTLS' => ($pusherConnection['scheme'] ?? 'http') === 'https',
+                'enabledTransports' => ['ws', 'wss'],
+                'disableStats' => true,
+            ];
+        } else {
+            $pusherOptions = [
+                'cluster' => $pusherConnection['options']['cluster'] ?? env('PUSHER_APP_CLUSTER'),
+                'forceTLS' => true,
+                'disableStats' => true,
+            ];
+        }
     @endphp
-    const pusherOptions = @json((!empty($pusherConnection['host']))
-        ? [
-            'wsHost' => $pusherConnection['host'],
-            'wsPort' => (int) ($pusherConnection['port'] ?? 80),
-            'wssPort' => (int) ($pusherConnection['port'] ?? 443),
-            'forceTLS' => ($pusherConnection['scheme'] ?? 'http') === 'https',
-            'enabledTransports' => ['ws', 'wss'],
-            'disableStats' => true,
-        ]
-        : [
-            'cluster' => $pusherConnection['options']['cluster'] ?? env('PUSHER_APP_CLUSTER'),
-            'forceTLS' => true,
-            'disableStats' => true,
-        ]);
+    const pusherOptions = @json($pusherOptions);
 
     const pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), pusherOptions);
     const csrfToken = @json(csrf_token());
