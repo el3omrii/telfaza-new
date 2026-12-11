@@ -72,6 +72,20 @@ class ChatModerationController extends Controller
         return back()->with('success', 'Chat message deleted.');
     }
 
+    public function show(ChatMessage $message): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
+            'id' => $message->id,
+            'channel_slug' => $message->channel_slug,
+            'nickname' => $message->nickname,
+            'message' => $message->message,
+            'ip_address' => $message->ip_address,
+            'country_code' => $message->country_code,
+            'is_deleted' => $message->is_deleted,
+            'created_at' => $message->created_at?->format('Y-m-d H:i'),
+        ]);
+    }
+
     public function bulkDestroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([

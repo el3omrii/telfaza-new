@@ -68,9 +68,9 @@
                     <th class="px-4 py-3 text-left text-[0.72rem] uppercase tracking-wider text-muted">Action</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="chat-messages-body">
             @forelse($messages as $message)
-                <tr class="border-b border-border last:border-0 hover:bg-white/[.02] transition-colors {{ $message->is_deleted ? 'opacity-60' : '' }}">
+                <tr data-message-id="{{ $message->id }}" class="border-b border-border last:border-0 hover:bg-white/[.02] transition-colors {{ $message->is_deleted ? 'opacity-60' : '' }}">
                     <td class="px-4 py-3">
                         @unless($message->is_deleted)
                             <input type="checkbox" name="message_ids[]" value="{{ $message->id }}" form="bulk-delete-form"
@@ -91,10 +91,15 @@
                     <td class="px-4 py-3 text-sm font-mono text-muted">
                         @if($message->country_code)
                             @php
-                                $countryCode = strtoupper($message->country_code);
-                                $flag = mb_chr(ord($countryCode[0]) - 65 + 127397) . mb_chr(ord($countryCode[1]) - 65 + 127397);
+                                $countryCode = strtolower($message->country_code);
                             @endphp
-                            <span class="mr-1.5 text-base" title="{{ $countryCode }}">{{ $flag }}</span>
+                            <img src="https://flagcdn.com/w20/{{ $countryCode }}.png"
+                                 srcset="https://flagcdn.com/w40/{{ $countryCode }}.png 2x"
+                                 width="20" height="15"
+                                 class="inline-block mr-1.5 rounded-[2px] align-text-bottom"
+                                 alt="{{ strtoupper($countryCode) }} flag"
+                                 title="{{ strtoupper($countryCode) }}"
+                                 loading="lazy">
                         @endif
                         {{ $message->ip_address ?: '—' }}
                     </td>
@@ -130,8 +135,12 @@
     </div>
 </div>
 <div class="mt-5">{{ $messages->links() }}</div>
-<meta http-equiv="refresh" content="10">
+<script src="https://js.pusher.com/8.4/pusher.min.js"></script>
 <script>
+    const activeChannelSlugs = @json(request('channel_slug') ? [request('channel_slug')] : $channels->pluck('slug')->values());
+    const messageDetailUrl = @json(route('chat.messages.show', ['message' => '__ID__']));
+    const bulkDeleteForm = document.getElementById('bulk-delete-form');
+
     const selectAllMessages = document.getElementById('select-all-messages');
     const bulkDeleteButton = document.getElementById('bulk-delete-button');
     const selectedMessageCount = document.getElementById('selected-message-count');
@@ -160,5 +169,170 @@
     });
 
     updateBulkDeleteState();
+
+    @php
+        $pusherConnection = config('broadcasting.connections.pusher');
+    @endphp
+    const pusherOptions = @json((!empty($pusherConnection['host']))
+        ? [
+            'wsHost' => $pusherConnection['host'],
+            'wsPort' => (int) ($pusherConnection['port'] ?? 80),
+            'wssPort' => (int) ($pusherConnection['port'] ?? 443),
+            'forceTLS' => ($pusherConnection['scheme'] ?? 'http') === 'https',
+            'enabledTransports' => ['ws', 'wss'],
+            'disableStats' => true,
+        ]
+        : [
+            'cluster' => $pusherConnection['options']['cluster'] ?? env('PUSHER_APP_CLUSTER'),
+            'forceTLS' => true,
+            'disableStats' => true,
+        ]);
+
+    const pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), pusherOptions);
+    const csrfToken = @json(csrf_token());
+    const destroyUrlTemplate = @json(route('chat.messages.destroy', ['message' => '__ID__']));
+    const banUrl = @json(route('chat.bans.store'));
+
+    function matchesCurrentSearch(message) {
+        const search = @js(request('search')).trim().toLowerCase();
+        if (!search) return true;
+        return [message.nickname, message.ip_address, message.message]
+            .some((value) => String(value || '').toLowerCase().includes(search));
+    }
+
+    function addBulkCheckbox(row, messageId) {
+        const cell = document.createElement('td');
+        cell.className = 'px-4 py-3';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'message_ids[]';
+        checkbox.value = messageId;
+        checkbox.form = 'bulk-delete-form';
+        checkbox.className = 'message-checkbox rounded border-border bg-bg text-accent focus:ring-accent';
+        checkbox.addEventListener('change', updateBulkDeleteState);
+        cell.appendChild(checkbox);
+        row.appendChild(cell);
+    }
+
+    function appendTextCell(row, text, className) {
+        const cell = document.createElement('td');
+        cell.className = className;
+        cell.textContent = text;
+        row.appendChild(cell);
+    }
+
+    function createLiveMessageRow(message) {
+        const row = document.createElement('tr');
+        row.dataset.messageId = message.id;
+        row.className = 'border-b border-border last:border-0 hover:bg-white/[.02] transition-colors';
+
+        addBulkCheckbox(row, message.id);
+        appendTextCell(row, message.created_at || 'Just now', 'px-4 py-3 text-sm text-muted whitespace-nowrap');
+        appendTextCell(row, message.channel_slug, 'px-4 py-3 text-sm font-medium');
+        appendTextCell(row, message.nickname, 'px-4 py-3 text-sm font-semibold text-accent');
+
+        appendTextCell(row, message.message, 'px-4 py-3 max-w-lg text-sm text-gray-200');
+
+        const countryCell = document.createElement('td');
+        countryCell.className = 'px-4 py-3 text-sm font-mono text-muted';
+        if (message.country_code) {
+            const countryCode = String(message.country_code).toLowerCase();
+            const flag = document.createElement('img');
+            flag.src = `https://flagcdn.com/w20/${countryCode}.png`;
+            flag.srcset = `https://flagcdn.com/w40/${countryCode}.png 2x`;
+            flag.width = 20;
+            flag.height = 15;
+            flag.loading = 'lazy';
+            flag.className = 'inline-block mr-1.5 rounded-[2px] align-text-bottom';
+            flag.alt = `${countryCode.toUpperCase()} flag`;
+            flag.title = countryCode.toUpperCase();
+            countryCell.appendChild(flag);
+        }
+        countryCell.append(document.createTextNode(message.ip_address || '—'));
+        row.appendChild(countryCell);
+
+        const actionCell = document.createElement('td');
+        actionCell.className = 'px-4 py-3';
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-2';
+
+        const deleteForm = document.createElement('form');
+        deleteForm.action = destroyUrlTemplate.replace('__ID__', message.id);
+        deleteForm.method = 'POST';
+        deleteForm.onsubmit = () => confirm('Delete this chat message?');
+        deleteForm.innerHTML = `<input type="hidden" name="_token" value="${csrfToken}"><input type="hidden" name="_method" value="DELETE">`;
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'submit';
+        deleteButton.className = 'px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-medium rounded-lg transition-colors';
+        deleteButton.textContent = 'Delete';
+        deleteForm.appendChild(deleteButton);
+        actions.appendChild(deleteForm);
+
+        if (message.ip_address) {
+            const banForm = document.createElement('form');
+            banForm.action = banUrl;
+            banForm.method = 'POST';
+            banForm.onsubmit = () => confirm('Permanently ban this IP address?');
+            banForm.innerHTML = `<input type="hidden" name="_token" value="${csrfToken}">
+                <input type="hidden" name="ip_address" value="${message.ip_address}">
+                <input type="hidden" name="channel_slug" value="${message.channel_slug}">
+                <input type="hidden" name="reason" value="Banned from chat moderation">`;
+            const banButton = document.createElement('button');
+            banButton.type = 'submit';
+            banButton.className = 'px-3 py-1.5 bg-border hover:bg-[#2e3748] text-gray-200 border border-border text-xs font-medium rounded-lg transition-colors';
+            banButton.textContent = 'Ban';
+            banForm.appendChild(banButton);
+            actions.appendChild(banForm);
+        }
+
+        actionCell.appendChild(actions);
+        row.appendChild(actionCell);
+
+        return row;
+    }
+
+    function markMessageDeleted(messageId) {
+        const row = document.querySelector(`[data-message-id="${messageId}"]`);
+        if (!row) return;
+        row.classList.add('opacity-60');
+        row.querySelector('.message-checkbox')?.remove();
+        const cells = row.querySelectorAll('td');
+        const messageCell = cells[4];
+        if (messageCell && !messageCell.querySelector('.deleted-badge')) {
+            const badge = document.createElement('span');
+            badge.className = 'deleted-badge ml-1 px-2 py-0.5 rounded-full text-[0.68rem] font-semibold bg-red-500/15 text-red-400';
+            badge.textContent = 'Deleted';
+            messageCell.appendChild(badge);
+        }
+        if (cells[6]) cells[6].innerHTML = '<span class="text-xs text-muted">—</span>';
+        updateBulkDeleteState();
+    }
+
+    activeChannelSlugs.forEach((channelSlug) => {
+        const channel = pusher.subscribe(`chat.${channelSlug}`);
+
+        channel.bind('message.sent', async (payload) => {
+            const detailUrl = messageDetailUrl.replace('__ID__', payload.id);
+            try {
+                const response = await fetch(detailUrl, { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) return;
+                const message = await response.json();
+                if (message.is_deleted || document.querySelector(`[data-message-id="${message.id}"]`)) return;
+                if (!matchesCurrentSearch(message)) return;
+
+                const tbody = document.getElementById('chat-messages-body');
+                const emptyRow = tbody.querySelector('td[colspan]')?.closest('tr');
+                emptyRow?.remove();
+                tbody.prepend(createLiveMessageRow(message));
+                updateBulkDeleteState();
+            } catch (error) {
+                console.warn('Could not load live chat message', error);
+            }
+        });
+
+        channel.bind('message.deleted', (payload) => {
+            markMessageDeleted(payload.id);
+        });
+    });
 </script>
 @endsection
