@@ -114,13 +114,13 @@ export default function LiveChat({ channelSlug }: { channelSlug: string }) {
     pusher.connection.bind('state_change', handleState)
     channel.bind('pusher:subscription_succeeded', () => setConnectionState('Connected'))
     channel.bind('pusher:subscription_error', () => setConnectionState('Reconnecting…'))
-    channel.bind('.message.sent', (payload: ChatMessage) => {
+    channel.bind('message.sent', (payload: ChatMessage) => {
       if (payload.channel_slug !== channelSlug) return
       setMessages((current) => mergeMessages(current, [payload]))
       if (atBottomRef.current) requestAnimationFrame(() => scrollToBottom())
       else setShowNewMessages(true)
     })
-    channel.bind('.message.deleted', (payload: { id: number | string; channel_slug: string }) => {
+    channel.bind('message.deleted', (payload: { id: number | string; channel_slug: string }) => {
       if (payload.channel_slug !== channelSlug) return
       setMessages((current) =>
         current.filter((item) => String(item.id) !== String(payload.id)).slice(-MAX_MESSAGES)
@@ -251,7 +251,7 @@ export default function LiveChat({ channelSlug }: { channelSlug: string }) {
           <div
             ref={listRef}
             onScroll={handleScroll}
-            className="min-h-0 flex-1 overflow-y-auto px-3 py-2 text-sm"
+            className="chat-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-2 text-sm"
             aria-live="polite"
           >
             {historyLoading ? (

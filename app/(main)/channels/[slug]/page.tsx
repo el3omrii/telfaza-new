@@ -150,7 +150,7 @@ export default async function ChannelDetailPage({ params }: Props) {
         {/* Right column: display contents on mobile, spanning item on desktop */}
         <aside className="contents lg:col-start-2 lg:row-span-2 lg:self-start lg:block">
           {channel.chat_enabled && (
-            <div className="order-2 lg:order-none lg:h-full">
+            <div className="order-2 lg:order-none lg:h-[490px]">
               <ClientChannelChat channelSlug={channel.slug} />
             </div>
           )}

@@ -72,6 +72,43 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+html {
+  scrollbar-width: auto;
+  scrollbar-color: #52525b #09090b;
+}
+
+.chat-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #52525b #09090b;
+}
+
+html::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.chat-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html::-webkit-scrollbar-track,
+.chat-scrollbar::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+html::-webkit-scrollbar-thumb,
+.chat-scrollbar::-webkit-scrollbar-thumb {
+  background: #52525b;
+  border-radius: 9999px;
+  border: 2px solid #09090b;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.chat-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #71717a;
+}
+
 .channel-player-controller:fullscreen,
 .channel-player-controller:-webkit-full-screen {
   position: fixed;
