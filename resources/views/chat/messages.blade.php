@@ -180,12 +180,12 @@
                 'wssPort' => (int) ($pusherConnection['port'] ?? 443),
                 'forceTLS' => ($pusherConnection['scheme'] ?? 'http') === 'https',
                 'enabledTransports' => ['ws', 'wss'],
-                'cluster' => $pusherConnection['options']['cluster'] ?? env('PUSHER_APP_CLUSTER'),
+                'cluster' => $pusherConnection['cluster'] ?? env('PUSHER_APP_CLUSTER'),
                 'disableStats' => true,
             ];
         } else {
             $pusherOptions = [
-                'cluster' => $pusherConnection['options']['cluster'] ?? env('PUSHER_APP_CLUSTER'),
+                'cluster' => $pusherConnection['cluster'] ?? env('PUSHER_APP_CLUSTER'),
                 'forceTLS' => true,
                 'disableStats' => true,
             ];
@@ -199,7 +199,7 @@
     const banUrl = @json(route('chat.bans.store'));
 
     function matchesCurrentSearch(message) {
-        const search = @js(request('search')).trim().toLowerCase();
+        const search = String(@js(request('search')) || '').trim().toLowerCase();
         if (!search) return true;
         return [message.nickname, message.ip_address, message.message]
             .some((value) => String(value || '').toLowerCase().includes(search));
