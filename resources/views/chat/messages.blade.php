@@ -180,6 +180,7 @@
                 'wssPort' => (int) ($pusherConnection['port'] ?? 443),
                 'forceTLS' => ($pusherConnection['scheme'] ?? 'http') === 'https',
                 'enabledTransports' => ['ws', 'wss'],
+                'cluster' => $pusherConnection['options']['cluster'] ?? env('PUSHER_APP_CLUSTER'),
                 'disableStats' => true,
             ];
         } else {
