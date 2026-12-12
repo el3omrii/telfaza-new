@@ -164,13 +164,30 @@ class ChatController extends Controller
 
     private function maskBadWords(string $value): string
     {
-        foreach ((array) config('chat.bad_words', []) as $badWord) {
-            $badWord = trim((string) $badWord);
-            if ($badWord !== '') {
-                $value = str_ireplace($badWord, '***', $value);
-            }
+        $words = array_filter(array_map(
+            fn ($w) => trim((string) $w),
+            (array) config('chat.bad_words', [])
+        ));
+    
+        if ($words === []) {
+            return $value;
         }
-
-        return $value;
+    
+        // Longest first so phrases match before their component words
+        usort($words, fn ($a, $b) => mb_strlen($b) <=> mb_strlen($a));
+    
+        $alternatives = array_map(function (string $word): string {
+            $pattern = '';
+            foreach (mb_str_split($word) as $char) {
+                $pattern .= $char === ' '
+                    ? '\s+'
+                    : preg_quote($char, '/') . '+'; // tolerate zabooour, 9a777ba
+            }
+            return $pattern;
+        }, $words);
+    
+        $regex = '/(?<![\p{L}\p{N}])(?:' . implode('|', $alternatives) . ')(?![\p{L}\p{N}])/iu';
+    
+        return preg_replace($regex, '***', $value) ?? $value;
     }
 }
