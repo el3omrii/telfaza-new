@@ -22,6 +22,26 @@ const EMOJIS = [
   '👍', '👏', '🙌', '🔥', '❤️', '⚽',
   '🎉', '🎊', '🏆', '💯', '🙏', '😊',
 ]
+const NICKNAME_COLORS = [
+  'text-lime-400',
+  'text-cyan-400',
+  'text-sky-400',
+  'text-violet-400',
+  'text-fuchsia-400',
+  'text-pink-400',
+  'text-orange-400',
+  'text-amber-400',
+  'text-emerald-400',
+  'text-red-400',
+]
+
+function nicknameColor(nickname: string) {
+  let hash = 0
+  for (let index = 0; index < nickname.length; index += 1) {
+    hash = ((hash << 5) - hash + nickname.charCodeAt(index)) | 0
+  }
+  return NICKNAME_COLORS[Math.abs(hash) % NICKNAME_COLORS.length]
+}
 
 function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
   const seen = new Set(current.map((item) => String(item.id)))
@@ -248,6 +268,9 @@ export default function LiveChat({ channelSlug }: { channelSlug: string }) {
 
       {!collapsed && (
         <>
+          <div className="shrink-0 border-b border-white/[0.07] bg-zinc-900/70 px-3 py-2 text-center text-xs font-medium text-zinc-300">
+            Welcome, be respectful 🙏
+          </div>
           <div
             ref={listRef}
             onScroll={handleScroll}
@@ -275,7 +298,9 @@ export default function LiveChat({ channelSlug }: { channelSlug: string }) {
               <div className="space-y-2">
                 {messages.map((item) => (
                   <div key={String(item.id)} className="break-words leading-5 text-zinc-300">
-                    <span className="mr-1.5 font-semibold text-lime-400">{item.nickname}</span>
+                    <span className={`mr-1.5 font-semibold ${nicknameColor(item.nickname)}`}>
+                      {item.nickname}
+                    </span>
                     <span>{item.message}</span>
                   </div>
                 ))}
