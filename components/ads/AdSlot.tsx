@@ -27,44 +27,52 @@ function waitForScript(script: HTMLScriptElement, signal: AbortSignal) {
   })
 }
 
-async function appendAdNode(
+async function appendAdScript(
   container: Node,
-  sourceNode: Node,
+  sourceNode: HTMLScriptElement,
   signal: AbortSignal,
 ): Promise<void> {
   if (signal.aborted) return
 
-  if (sourceNode instanceof HTMLScriptElement) {
-    const script = document.createElement('script')
-    const source = sourceNode.getAttribute('src')
-    const type = sourceNode.getAttribute('type')
-    const cfasync = sourceNode.getAttribute('data-cfasync')
+  const script = document.createElement('script')
+  const source = sourceNode.getAttribute('src')
+  const type = sourceNode.getAttribute('type')
+  const cfasync = sourceNode.getAttribute('data-cfasync')
 
-    if (source !== null) script.setAttribute('src', source)
-    if (type !== null) script.setAttribute('type', type)
-    script.async = sourceNode.async
-    if (cfasync !== null) script.setAttribute('data-cfasync', cfasync)
-    script.textContent = sourceNode.textContent
+  if (source !== null) script.setAttribute('src', source)
+  if (type !== null) script.setAttribute('type', type)
+  script.async = sourceNode.async
+  if (cfasync !== null) script.setAttribute('data-cfasync', cfasync)
+  script.textContent = sourceNode.textContent
 
-    const loaded = source ? waitForScript(script, signal) : undefined
-    container.appendChild(script)
-    if (loaded) await loaded
-    return
-  }
+  const loaded = source ? waitForScript(script, signal) : undefined
+  container.appendChild(script)
+  if (loaded) await loaded
+}
 
-  if (
-    sourceNode.nodeType === Node.ELEMENT_NODE &&
-    (sourceNode as Element).querySelector('script')
-  ) {
-    const element = sourceNode.cloneNode(false)
-    container.appendChild(element)
-    for (const child of Array.from(sourceNode.childNodes)) {
-      await appendAdNode(element, child, signal)
+function waitForAdFill(container: HTMLDivElement, signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const timers: { interval?: number; timeout?: number } = {}
+    const finish = () => {
+      if (timers.interval !== undefined) window.clearInterval(timers.interval)
+      if (timers.timeout !== undefined) window.clearTimeout(timers.timeout)
+      signal.removeEventListener('abort', finish)
+      resolve()
     }
-    return
-  }
+    const check = () => {
+      if (container.querySelector('iframe, img')) finish()
+    }
 
-  container.appendChild(sourceNode)
+    if (signal.aborted) {
+      resolve()
+      return
+    }
+
+    timers.interval = window.setInterval(check, 200)
+    timers.timeout = window.setTimeout(finish, 4000)
+    signal.addEventListener('abort', finish, { once: true })
+    check()
+  })
 }
 
 function enqueueAdCode(
@@ -76,9 +84,14 @@ function enqueueAdCode(
     if (signal.aborted) return
 
     const parsed = new DOMParser().parseFromString(code, 'text/html')
-    for (const node of Array.from(parsed.body.childNodes)) {
-      await appendAdNode(container, node, signal)
+    const scripts = Array.from(parsed.body.querySelectorAll('script'))
+    scripts.forEach((script) => script.remove())
+
+    container.append(...Array.from(parsed.body.childNodes))
+    for (const script of scripts) {
+      await appendAdScript(container, script, signal)
     }
+    if (!signal.aborted) await waitForAdFill(container, signal)
   })
   adScriptQueue = task.then(() => undefined, () => undefined)
   return task
