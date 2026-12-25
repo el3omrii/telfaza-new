@@ -21,7 +21,25 @@ export const AD_SLOTS: Record<string, AdSlotConfig> = {
         minWidth: 1024,
         width: 300,
         height: 250,
-        code: '',
+        code: `<script data-cfasync="false">
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
+    key: 'ecc77b4484c8ab903edff935e74be1b4',
+    format: 'js',
+    async: true,
+    container: 'atContainer-ecc77b4484c8ab903edff935e74be1b4',
+    params: {},
+  });
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.async = true;
+  script.src = 'https://czernik.org/22/ecc77b4484c8ab903edff935e74be1b4';
+  script.fetchPriority = 'high';
+  script.setAttribute('data-cfasync', 'false');
+  document.getElementsByTagName('head')[0].appendChild(script);
+</script>
+
+<div id="atContainer-ecc77b4484c8ab903edff935e74be1b4"></div>`,
       },
     ],
   },
@@ -33,8 +51,8 @@ export const AD_SLOTS: Record<string, AdSlotConfig> = {
         width: 728,
         height: 90,
         code: `<script data-cfasync="false">
-  window.atAsyncOptions = window.atAsyncOptions || [];
-  window.atAsyncOptions.push({
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
     key: '1cb18de9c82be142b15cda64a0ae6e67',
     format: 'js',
     async: true,
@@ -57,8 +75,8 @@ export const AD_SLOTS: Record<string, AdSlotConfig> = {
         width: 468,
         height: 60,
         code: `<script data-cfasync="false">
-  window.atAsyncOptions = window.atAsyncOptions || [];
-  window.atAsyncOptions.push({
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
     key: 'cd048d2e0699dd6a65d48f0dfc4be2bd',
     format: 'js',
     async: true,
@@ -77,8 +95,8 @@ export const AD_SLOTS: Record<string, AdSlotConfig> = {
 <div id="atContainer-cd048d2e0699dd6a65d48f0dfc4be2bd"></div>`,
       },
       { minWidth: 0, width: 300, height: 250, code: `<script data-cfasync="false">
-  window.atAsyncOptions = window.atAsyncOptions || [];
-  window.atAsyncOptions.push({
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
     key: 'ecc77b4484c8ab903edff935e74be1b4',
     format: 'js',
     async: true,
