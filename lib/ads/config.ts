@@ -21,16 +21,25 @@ export const AD_SLOTS: Record<string, AdSlotConfig> = {
         minWidth: 1024,
         width: 300,
         height: 250,
-        code: `<script>
-  atOptions = {
-    'key' : 'ecc77b4484c8ab903edff935e74be1b4',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
+        code: `<script data-cfasync="false">
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
+    key: 'ecc77b4484c8ab903edff935e74be1b4',
+    format: 'js',
+    async: true,
+    container: 'atContainer-ecc77b4484c8ab903edff935e74be1b4',
+    params: {},
+  });
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.async = true;
+  script.src = 'https://czernik.org/22/ecc77b4484c8ab903edff935e74be1b4';
+  script.fetchPriority = 'high';
+  script.setAttribute('data-cfasync', 'false');
+  document.getElementsByTagName('head')[0].appendChild(script);
 </script>
-<script data-cfasync="false" src="https://czernik.org/22/ecc77b4484c8ab903edff935e74be1b4"></script>`,
+
+<div id="atContainer-ecc77b4484c8ab903edff935e74be1b4"></div>`,
       },
     ],
   },
@@ -41,42 +50,69 @@ export const AD_SLOTS: Record<string, AdSlotConfig> = {
         minWidth: 1280,
         width: 728,
         height: 90,
-        code: `<script>
-  atOptions = {
-    'key' : '1cb18de9c82be142b15cda64a0ae6e67',
-    'format' : 'iframe',
-    'height' : 90,
-    'width' : 728,
-    'params' : {}
-  };
+        code: `<script data-cfasync="false">
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
+    key: '1cb18de9c82be142b15cda64a0ae6e67',
+    format: 'js',
+    async: true,
+    container: 'atContainer-1cb18de9c82be142b15cda64a0ae6e67',
+    params: {},
+  });
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.async = true;
+  script.src = 'https://czernik.org/22/1cb18de9c82be142b15cda64a0ae6e67';
+  script.fetchPriority = 'high';
+  script.setAttribute('data-cfasync', 'false');
+  document.getElementsByTagName('head')[0].appendChild(script);
 </script>
-<script data-cfasync="false" src="https://czernik.org/22/1cb18de9c82be142b15cda64a0ae6e67"></script>`,
+
+<div id="atContainer-1cb18de9c82be142b15cda64a0ae6e67"></div>`,
       },
       {
         minWidth: 768,
         width: 468,
         height: 60,
-        code: `<script>
-  atOptions = {
-    'key' : 'cd048d2e0699dd6a65d48f0dfc4be2bd',
-    'format' : 'iframe',
-    'height' : 60,
-    'width' : 468,
-    'params' : {}
-  };
+        code: `<script data-cfasync="false">
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
+    key: 'cd048d2e0699dd6a65d48f0dfc4be2bd',
+    format: 'js',
+    async: true,
+    container: 'atContainer-cd048d2e0699dd6a65d48f0dfc4be2bd',
+    params: {},
+  });
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.async = true;
+  script.src = 'https://czernik.org/22/cd048d2e0699dd6a65d48f0dfc4be2bd';
+  script.fetchPriority = 'high';
+  script.setAttribute('data-cfasync', 'false');
+  document.getElementsByTagName('head')[0].appendChild(script);
 </script>
-<script data-cfasync="false" src="https://czernik.org/22/cd048d2e0699dd6a65d48f0dfc4be2bd"></script>`,
+
+<div id="atContainer-cd048d2e0699dd6a65d48f0dfc4be2bd"></div>`,
       },
-      { minWidth: 0, width: 300, height: 250, code: `<script>
-  atOptions = {
-    'key' : 'ecc77b4484c8ab903edff935e74be1b4',
-    'format' : 'iframe',
-    'height' : 250,
-    'width' : 300,
-    'params' : {}
-  };
+      { minWidth: 0, width: 300, height: 250, code: `<script data-cfasync="false">
+  if (typeof atAsyncOptions !== 'object') var atAsyncOptions = [];
+  atAsyncOptions.push({
+    key: 'ecc77b4484c8ab903edff935e74be1b4',
+    format: 'js',
+    async: true,
+    container: 'atContainer-ecc77b4484c8ab903edff935e74be1b4',
+    params: {},
+  });
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.async = true;
+  script.src = 'https://czernik.org/22/ecc77b4484c8ab903edff935e74be1b4';
+  script.fetchPriority = 'high';
+  script.setAttribute('data-cfasync', 'false');
+  document.getElementsByTagName('head')[0].appendChild(script);
 </script>
-<script data-cfasync="false" src="https://czernik.org/22/ecc77b4484c8ab903edff935e74be1b4"></script>` },
+
+<div id="atContainer-ecc77b4484c8ab903edff935e74be1b4"></div>` },
     ],
   },
   'in-description': {
