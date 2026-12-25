@@ -9,6 +9,7 @@ import ChannelActionButtons from '@/components/channel/ChannelActionButtons'
 import LiveViewerCount from '@/components/channel/LiveViewerCount'
 import ClientChannelChat from '@/components/channel/ClientChannelChat'
 import ChannelSidebarTabs from '@/components/channel/ChannelSidebarTabs'
+import AdSlot from '@/components/ads/AdSlot'
 import { fmtViews } from '@/lib/utils'
 import { buildMetadata, generateVideoSchema } from '@/lib/seo'
 import ReactMarkDown from "react-markdown"
@@ -37,10 +38,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export async function generateStaticParams() {
+/*export async function generateStaticParams() {
   const { data } = await getChannels({ per_page: 200 })
   return data.map((c) => ({ slug: c.slug }))
-}
+}*/
 
 export default async function ChannelDetailPage({ params }: Props) {
   const { slug } = await params
@@ -57,6 +58,9 @@ export default async function ChannelDetailPage({ params }: Props) {
   const related = await getRelatedChannels(channel.slug)
   const logo = storageUrl(channel.logo)
   const flag = "https://flagcdn.com/"+channel.country?.flag.toLowerCase()+".svg"
+  const descriptionBlocks = (channel.description ?? '').split(/\n\s*\n/)
+  const hasRawHtmlBlock = descriptionBlocks.some((block) => block.trimStart().startsWith('<'))
+  const canSplitDescription = descriptionBlocks.length > 2 && !hasRawHtmlBlock
   const Icon = {
     Eye: () => (
       <svg className="w-5 h-5" viewBox="0 0 24 24" stroke="currentColor"
@@ -148,7 +152,7 @@ export default async function ChannelDetailPage({ params }: Props) {
         </div>
 
         {/* Right column: display contents on mobile, spanning item on desktop */}
-        <aside className="contents lg:col-start-2 lg:row-span-2 lg:self-start lg:block">
+        <aside className="contents lg:col-start-2 lg:row-span-2 lg:block">
           {channel.chat_enabled && (
             <div className="order-2 lg:order-none lg:h-[490px]">
               <ClientChannelChat channelSlug={channel.slug} />
@@ -157,17 +161,42 @@ export default async function ChannelDetailPage({ params }: Props) {
             <div className="order-2 px-5 py-6 lg:order-none">
               <ChannelSidebarTabs related={related} topWatched={topwatched} />
             </div>
+            <div className="hidden lg:block sticky top-20 px-5 pb-6">
+              <AdSlot slotId="sidebar" />
+            </div>
           
         </aside>
 
         {/* Channel meta */}
         <div className="order-3 border-r-0 border-white/[0.07] lg:col-start-1 lg:row-start-2 lg:border-r">
           <ChannelActionButtons channelId={channel.id} channelName={channel.name} slug={channel.slug} />
+          <AdSlot slotId="below-player" className="my-6" />
           {/* Description */}
           {channel.description && (
-              <div className="prose prose-invert max-w-none text-sm md:text-base font-light leading-relaxed text-zinc-400">
-                <ReactMarkDown rehypePlugins={[rehypeRaw]}>{channel.description}</ReactMarkDown>
-              </div>
+            <>
+              {canSplitDescription ? (
+                <>
+                  <div className="prose prose-invert max-w-none text-sm md:text-base font-light leading-relaxed text-zinc-400">
+                    <ReactMarkDown rehypePlugins={[rehypeRaw]}>
+                      {descriptionBlocks.slice(0, 2).join('\n\n')}
+                    </ReactMarkDown>
+                  </div>
+                  <AdSlot slotId="in-description" className="my-6" />
+                  <div className="prose prose-invert max-w-none text-sm md:text-base font-light leading-relaxed text-zinc-400">
+                    <ReactMarkDown rehypePlugins={[rehypeRaw]}>
+                      {descriptionBlocks.slice(2).join('\n\n')}
+                    </ReactMarkDown>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="prose prose-invert max-w-none text-sm md:text-base font-light leading-relaxed text-zinc-400">
+                    <ReactMarkDown rehypePlugins={[rehypeRaw]}>{channel.description}</ReactMarkDown>
+                  </div>
+                  <AdSlot slotId="in-description" className="my-6" />
+                </>
+              )}
+            </>
             )}
           {/* Categories & Tags */}
           <div className="flex flex-col lg:flex-row space-y-5 py-6 gap-6">
