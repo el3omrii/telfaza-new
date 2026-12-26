@@ -118,6 +118,7 @@ class ChatController extends Controller
             'nickname' => $message->nickname,
             'message' => $message->message,
             'channel_slug' => $message->channel_slug,
+            'country_code' => $message->country_code,
             'created_at' => $message->created_at?->toIso8601String(),
         ], 201);
     }

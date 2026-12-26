@@ -33,6 +33,7 @@ class MessageSent implements ShouldBroadcastNow
             'nickname' => $this->message->nickname,
             'message' => $this->message->message,
             'channel_slug' => $this->message->channel_slug,
+            'country_code' => $this->message->country_code,
             'created_at' => $this->message->created_at?->toIso8601String(),
         ];
     }
