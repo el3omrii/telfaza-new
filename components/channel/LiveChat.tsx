@@ -10,6 +10,7 @@ interface ChatMessage {
   message: string
   channel_slug: string
   created_at: string
+  country_code?: string | null
 }
 
 type ConnectionState = 'Connecting…' | 'Reconnecting…' | 'Connected'
@@ -41,6 +42,17 @@ function nicknameColor(nickname: string) {
     hash = ((hash << 5) - hash + nickname.charCodeAt(index)) | 0
   }
   return NICKNAME_COLORS[Math.abs(hash) % NICKNAME_COLORS.length]
+}
+
+function formatTime(createdAt: string) {
+  const date = new Date(createdAt)
+  if (Number.isNaN(date.getTime())) return ''
+
+  return date.toLocaleTimeString(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
 }
 
 function mergeMessages(current: ChatMessage[], incoming: ChatMessage[]) {
@@ -296,14 +308,43 @@ export default function LiveChat({ channelSlug }: { channelSlug: string }) {
               <p className="py-6 text-center text-xs text-zinc-500">No messages yet.</p>
             ) : (
               <div className="space-y-2">
-                {messages.map((item) => (
-                  <div key={String(item.id)} className="break-words leading-5 text-zinc-300">
-                    <span className={`mr-1.5 font-semibold ${nicknameColor(item.nickname)}`}>
-                      {item.nickname}
-                    </span>
-                    <span>{item.message}</span>
-                  </div>
-                ))}
+                {messages.map((item) => {
+                  const countryCode = item.country_code
+                  const hasFlag = Boolean(
+                    countryCode &&
+                    /^[A-Za-z]{2}$/.test(countryCode) &&
+                    !['XX', 'T1'].includes(countryCode.toUpperCase())
+                  )
+                  const time = formatTime(item.created_at)
+
+                  return (
+                    <div key={String(item.id)} className="break-words leading-5 text-zinc-300">
+                      {time && (
+                        <span
+                          className="mr-1.5 text-[10px] text-zinc-500"
+                          title={new Date(item.created_at).toLocaleString()}
+                        >
+                          {time}
+                        </span>
+                      )}
+                      {hasFlag && countryCode && (
+                        <img
+                          src={`https://flagcdn.com/w40/${countryCode.toLowerCase()}.png`}
+                          width={16}
+                          height={12}
+                          className="mr-1.5 inline-block rounded-[2px] align-[-1px]"
+                          alt={countryCode}
+                          title={countryCode}
+                          loading="lazy"
+                        />
+                      )}
+                      <span className={`mr-1.5 font-semibold ${nicknameColor(item.nickname)}`}>
+                        {item.nickname}
+                      </span>
+                      <span>{item.message}</span>
+                    </div>
+                  )
+                })}
               </div>
             )}
           </div>
